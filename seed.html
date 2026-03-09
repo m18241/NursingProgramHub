@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Seed Nursing Schools</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="font-family: sans-serif; padding: 40px; max-width: 800px; margin: 0 auto;">
+  <h1>🧬 Seed Nursing Schools Data</h1>
+  <p>Click the button below to add all 22 schools to your database.</p>
+  <button onclick="seedData()" style="background: #0ea5e9; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer;">
+    Seed 22 Schools
+  </button>
+  <div id="status" style="margin-top: 20px; padding: 16px; border-radius: 8px; display: none;"></div>
+  <div id="results" style="margin-top: 20px;"></div>
+
+  <script>
+    const supabaseUrl = 'https://wymajpfhuusevdwdpicw.supabase.co'
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5bWFqcGZodXVzZXZkd2RwaWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4MDgyOTMsImV4cCI6MjA4ODM4NDI5M30.Lbl_C1gZXBgW04orVV2fOPK5VZKIfh8fGgLRHHnfxvk'
+    const client = supabase.createClient(supabaseUrl, supabaseKey)
+
+    const schools = [
+      { name: 'University of Washington School of Nursing', slug: 'university-of-washington', city: 'Seattle', state: 'WA', description: 'Top-ranked nursing school in the Pacific Northwest.', tuition_in_state: 18693, tuition_out_of_state: 33147, website_url: 'https://nursing.uw.edu', public_private: 'public', degrees_offered: ['DNP', 'PhD'], specializations: ['Family Nurse Practitioner (FNP)', 'Psychiatric Mental Health NP', 'Adult-Gerontology Acute Care NP', 'Pediatric NP', 'Clinical Nurse Specialist'], formats: ['in_person'], program_length: '3-4 years', prerequisites: 'BSN, RN license, statistics', min_gpa: '3.0', gre_required: false, acceptance_rate: '30%', accreditation: 'CCNE' },
+      { name: 'Washington State University College of Nursing', slug: 'washington-state-university', city: 'Spokane', state: 'WA', description: 'Leading nursing school with multiple campuses.', tuition_in_state: 10644, tuition_out_of_state: 19932, website_url: 'https://nursing.wsu.edu', public_private: 'public', degrees_offered: ['PhD', 'DNP', 'MN'], specializations: ['FNP', 'PMHNP', 'Nurse Educator'], formats: ['in_person', 'online'], program_length: '2-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '35%', accreditation: 'CCNE' },
+      { name: 'Seattle University College of Nursing', slug: 'seattle-university', city: 'Seattle', state: 'WA', description: 'Jesuit nursing school.', tuition_in_state: 29000, tuition_out_of_state: 29000, website_url: 'https://www.seattleu.edu/nursing', public_private: 'private', degrees_offered: ['DNP'], specializations: ['FNP', 'PMHNP'], formats: ['online', 'hybrid'], program_length: '3-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '28%', accreditation: 'CCNE' },
+      { name: 'Pacific Lutheran University School of Nursing', slug: 'pacific-lutheran-university', city: 'Tacoma', state: 'WA', description: 'Lutheran university with strong clinical partnerships.', tuition_in_state: 26000, tuition_out_of_state: 26000, website_url: 'https://www.plu.edu/nursing', public_private: 'private', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'PMHNP', 'Nurse Educator'], formats: ['hybrid'], program_length: '2-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '32%', accreditation: 'CCNE' },
+      { name: 'Gonzaga University School of Nursing', slug: 'gonzaga-university', city: 'Spokane', state: 'WA', description: 'Online nursing programs.', tuition_in_state: 14040, tuition_out_of_state: 14040, website_url: 'https://www.gonzaga.edu/nursing', public_private: 'private', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'PMHNP'], formats: ['online'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '30%', accreditation: 'CCNE' },
+      { name: 'Oregon Health & Science University School of Nursing', slug: 'ohsu', city: 'Portland', state: 'OR', description: 'Oregon\'s only academic health center.', tuition_in_state: 22000, tuition_out_of_state: 38000, website_url: 'https://www.ohsu.edu/school-of-nursing', public_private: 'public', degrees_offered: ['M.N.', 'DNP', 'PhD'], specializations: ['FNP', 'AGACNP', 'Nurse Anesthesia', 'Nurse-Midwifery', 'PNP', 'PMHNP'], formats: ['in_person', 'hybrid'], program_length: '18 months - 6 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '25%', accreditation: 'CCNE' },
+      { name: 'University of Portland School of Nursing', slug: 'university-of-portland', city: 'Portland', state: 'OR', description: 'Catholic university with nursing tradition.', tuition_in_state: 28000, tuition_out_of_state: 28000, website_url: 'https://nursing.up.edu', public_private: 'private', degrees_offered: ['DNP'], specializations: ['FNP', 'Nursing Education'], formats: ['hybrid'], program_length: '3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '28%', accreditation: 'CCNE' },
+      { name: 'UCSF School of Nursing', slug: 'ucsf', city: 'San Francisco', state: 'CA', description: 'World-renowned nursing school.', tuition_in_state: 25500, tuition_out_of_state: 37000, website_url: 'https://nursing.ucsf.edu', public_private: 'public', degrees_offered: ['DNP', 'PhD', 'MSN'], specializations: ['AG-ACNP', 'AG-PCNP', 'FNP', 'PNP', 'PMHNP', 'Nurse-Midwife'], formats: ['in_person'], program_length: '3-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '18%', accreditation: 'CCNE' },
+      { name: 'UCLA Joe C. Wen School of Nursing', slug: 'ucla', city: 'Los Angeles', state: 'CA', description: 'Top-ranked in Southern California.', tuition_in_state: 18000, tuition_out_of_state: 33000, website_url: 'https://nursing.ucla.edu', public_private: 'public', degrees_offered: ['DNP', 'PhD', 'MSN'], specializations: ['FNP', 'AG-PCNP', 'PNP', 'PMHNP'], formats: ['in_person'], program_length: '3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '20%', accreditation: 'CCNE' },
+      { name: 'UC Davis Betty Irene Moore School of Nursing', slug: 'uc-davis', city: 'Sacramento', state: 'CA', description: 'Innovative nursing school.', tuition_in_state: 16000, tuition_out_of_state: 32000, website_url: 'https://health.ucdavis.edu/nursing', public_private: 'public', degrees_offered: ['DNP', 'PhD', 'MSN'], specializations: ['FNP'], formats: ['in_person', 'hybrid'], program_length: '3-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '22%', accreditation: 'CCNE' },
+      { name: 'San Diego State University School of Nursing', slug: 'sdsu', city: 'San Diego', state: 'CA', description: 'Largest in Southern California.', tuition_in_state: 9000, tuition_out_of_state: 18000, website_url: 'https://nursing.sdsu.edu', public_private: 'public', degrees_offered: ['MSN'], specializations: ['Leadership', 'APNE'], formats: ['in_person'], program_length: '2 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '35%', accreditation: 'CCNE, ACEN' },
+      { name: 'Loma Linda University School of Nursing', slug: 'loma-linda-university', city: 'Loma Linda', state: 'CA', description: 'Seventh-day Adventist health sciences.', tuition_in_state: 28000, tuition_out_of_state: 28000, website_url: 'https://nursing.llu.edu', public_private: 'private', degrees_offered: ['PhD', 'MSN'], specializations: ['PhD Nursing'], formats: ['in_person'], program_length: '3-5 years', prerequisites: 'BSN/MSN, RN license', min_gpa: '3.3', gre_required: false, acceptance_rate: '25%', accreditation: 'CCNE' },
+      { name: 'Samuel Merritt University College of Nursing', slug: 'samuel-merritt-university', city: 'Oakland', state: 'CA', description: 'Health sciences university.', tuition_in_state: 45000, tuition_out_of_state: 45000, website_url: 'https://www.samuelmerritt.edu', public_private: 'private', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'Nurse Anesthesia'], formats: ['hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '28%', accreditation: 'CCNE' },
+      { name: 'CSU Long Beach School of Nursing', slug: 'csulb', city: 'Long Beach', state: 'CA', description: 'Large public nursing school.', tuition_in_state: 11000, tuition_out_of_state: 22000, website_url: 'https://www.csulb.edu/nursing', public_private: 'public', degrees_offered: ['DNP'], specializations: ['AG-ACNP', 'AG-PCNP', 'FNP', 'PNP', 'PMHNP'], formats: ['in_person'], program_length: '3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '32%', accreditation: 'CCNE' },
+      { name: 'CSU Fullerton School of Nursing', slug: 'csuf', city: 'Fullerton', state: 'CA', description: 'Comprehensive programs.', tuition_in_state: 10000, tuition_out_of_state: 20000, website_url: 'https://nursing.fullerton.edu', public_private: 'public', degrees_offered: ['DNP', 'MSN'], specializations: ['Leadership', 'School Nursing', 'WHNP', 'CNM'], formats: ['in_person', 'hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '34%', accreditation: 'CCNE' },
+      { name: 'Fresno State School of Nursing', slug: 'fresno-state', city: 'Fresno', state: 'CA', description: 'Central Valley premier program.', tuition_in_state: 8500, tuition_out_of_state: 17000, website_url: 'https://chhs.fresnostate.edu/nursing', public_private: 'public', degrees_offered: ['DNP', 'MSN'], specializations: ['NP', 'School Nurse'], formats: ['in_person'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '38%', accreditation: 'CCNE, ACEN' },
+      { name: 'San Jose State University School of Nursing', slug: 'sjsu', city: 'San Jose', state: 'CA', description: 'Silicon Valley nursing school.', tuition_in_state: 11000, tuition_out_of_state: 22000, website_url: 'https://www.sjsu.edu/nursing', public_private: 'public', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'Nursing Leadership'], formats: ['in_person', 'hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '30%', accreditation: 'CCNE' },
+      { name: 'University of Southern California', slug: 'usc', city: 'Los Angeles', state: 'CA', description: 'Private research university.', tuition_in_state: 65000, tuition_out_of_state: 65000, website_url: 'https://nursing.usc.edu', public_private: 'private', degrees_offered: ['MSN'], specializations: ['FNP'], formats: ['hybrid'], program_length: '2 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '24%', accreditation: 'CCNE' },
+      { name: 'Azusa Pacific University School of Nursing', slug: 'azusa-pacific', city: 'Azusa', state: 'CA', description: 'Christian university.', tuition_in_state: 32000, tuition_out_of_state: 32000, website_url: 'https://www.apu.edu/nursing', public_private: 'private', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'Leadership', 'Education'], formats: ['hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '26%', accreditation: 'CCNE' },
+      { name: 'University of San Diego Hahn School of Nursing', slug: 'usd', city: 'San Diego', state: 'CA', description: 'Catholic nursing school.', tuition_in_state: 48000, tuition_out_of_state: 48000, website_url: 'https://www.sandiego.edu/nursing', public_private: 'private', degrees_offered: ['MSN', 'DNP', 'PhD'], specializations: ['FNP', 'PMHNP', 'Nurse Anesthesia'], formats: ['hybrid'], program_length: '2-4 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '22%', accreditation: 'CCNE' },
+      { name: 'Mount Saint Mary\'s University', slug: 'msmu', city: 'Los Angeles', state: 'CA', description: 'Historic women\'s university.', tuition_in_state: 36000, tuition_out_of_state: 36000, website_url: 'https://www.msmu.edu', public_private: 'private', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'Nurse Midwifery'], formats: ['hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '30%', accreditation: 'CCNE' },
+      { name: 'California State University Sacramento', slug: 'csus', city: 'Sacramento', state: 'CA', description: 'Capital region nursing.', tuition_in_state: 10000, tuition_out_of_state: 20000, website_url: 'https://www.csus.edu', public_private: 'public', degrees_offered: ['MSN', 'DNP'], specializations: ['FNP', 'Nursing Leadership'], formats: ['in_person', 'hybrid'], program_length: '2-3 years', prerequisites: 'BSN, RN license', min_gpa: '3.0', gre_required: false, acceptance_rate: '33%', accreditation: 'CCNE' }
+    ]
+
+    async function seedData() {
+      const status = document.getElementById('status')
+      const results = document.getElementById('results')
+      status.style.display = 'block'
+      status.style.background = '#fef3c7'
+      status.textContent = 'Seeding...'
+      
+      try {
+        const { data, error } = await client.from('schools').upsert(schools, { onConflict: 'slug' }).select()
+        
+        if (error) throw error
+        
+        status.style.background = '#d1fae5'
+        status.textContent = `✅ Success! Seeded ${schools.length} schools!`
+        
+        // Show breakdown
+        const byState = schools.reduce((acc, s) => {
+          acc[s.state] = (acc[s.state] || 0) + 1
+          return acc
+        }, {})
+        results.innerHTML = '<h3>Schools by state:</h3><ul>' + 
+          Object.entries(byState).map(([state, count]) => `<li>${state}: ${count} schools</li>`).join('') + 
+          '</ul>'
+      } catch (err) {
+        status.style.background = '#fee2e2'
+        status.textContent = '❌ Error: ' + err.message
+      }
+    }
+  </script>
+</body>
+</html>
